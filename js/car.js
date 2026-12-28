@@ -41,9 +41,9 @@
     const [x, w, zs, zm, wb, zb, wr, zr] = v;
     return [[x, 0, zs], [x, w * 0.9, zs], [x, w, zm], [x, wb, zb], [x, wr, zr], [x, 0, zr + 0.02]];
   };
-  const verts = [], tris = []; // tri: a, b, c, material, nx, ny, nz
+  const verts = [], tris = [], norms = []; // tri: a, b, c, material, then the normal at each corner
   const add = (p) => verts.push(p) - 1;
-  const tri = (a, b, c, mat, out) => {
+  const tri = (a, b, c, mat, out, soft) => {
     const A = verts[a], B = verts[b], C = verts[c];
     const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -51,28 +51,33 @@
     if (l < 1e-7) return;
     n = n.map((k) => k / l);
     if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) n = n.map((k) => -k);
-    tris.push([a, b, c, mat, n[0], n[1], n[2]]);
+    if (!soft) { const k = norms.push(n) - 1; tris.push([a, b, c, mat, k, k, k]); return; }
+    // body panels: corners share one normal with the next panel along the car, so light flows instead of breaking into triangles
+    for (const k of soft) norms[k] = (norms[k] || [0, 0, 0]).map((q, j) => q + n[j] * l);
+    tris.push([a, b, c, mat, ...soft]);
   };
-  const quad = (a, b, c, d, mat, out) => { tri(a, b, c, mat, out); tri(a, c, d, mat, out); };
+  const quad = (a, b, c, d, mat, out, m, n) => { tri(a, b, c, mat, out, n && [m, n, n]); tri(a, c, d, mat, out, n && [m, n, m]); };
   const M = { UNDER: 0, SIDE: 1, SHOULDER: 2, GLASS: 3, TOP: 4, CAP: 5, WHEEL: 6, TYRE: 7 };
   const SEG = [M.UNDER, M.SIDE, M.SHOULDER, M.GLASS, M.TOP];
 
   const N = 48;
   for (const s of [-1, 1]) {
     let prev = null;
+    const at = norms.length; norms.length += (N + 1) * 5; // one per section and strip
     for (let i = 0; i <= N; i++) {
       const cur = ring((i / N) * (ST.length - 1)).map(([x, y, z]) => add([x, y * s, z]));
       if (prev) {
         for (let k = 0; k < 5; k++) {
           const c = verts[prev[k]];
           const out = k === 0 ? [0, 0, -1] : k === 4 ? [0, 0, 1] : [0, s, k === 1 ? -0.1 : 0.4];
-          if (c) quad(prev[k], cur[k], cur[k + 1], prev[k + 1], SEG[k], out);
+          if (c) quad(prev[k], cur[k], cur[k + 1], prev[k + 1], SEG[k], out, at + (i - 1) * 5 + k, at + i * 5 + k);
         }
       }
       if (i === 0 || i === N) for (let k = 1; k < 5; k++) tri(cur[0], cur[k], cur[k + 1], M.CAP, [i ? 1 : -1, 0, 0]);
       prev = cur;
     }
   }
+  for (let i = 0; i < norms.length; i++) if (norms[i]) { const l = Math.hypot(...norms[i]) || 1; norms[i] = norms[i].map((k) => k / l); }
   const AXLES = [-1.36, 1.38], R = 0.345;
   for (const ax of AXLES) for (const s of [-1, 1]) {
     const hub = add([ax, s * 1.0, R]);
@@ -103,6 +108,7 @@
   const vx = new Float32Array(verts.length), vy = new Float32Array(verts.length), vd = new Float32Array(verts.length);
   const actions = document.querySelector('.actions'), hint = document.getElementById('hint'), panel = document.querySelector('.diag-panel');
   let np = 13, nw = 8, nameFont = '', carFont = '';
+  let hintX = 0, hintY = 0; // cells the hint takes at the bottom left
   let beside = false, midX = 0, midY = 0, size = 1, edge = 0, trip = 1;
   const resize = () => {
     const r = cv.getBoundingClientRect(), dpr = Math.min(narrow.matches ? 3 : 2, devicePixelRatio || 1); // phones have 3 dots per pixel
@@ -122,6 +128,7 @@
     zb = new Float32Array(W * H); gl = new Uint16Array(W * H); co = new Uint8Array(W * H);
     // where the text leaves room: between the buttons and the hint on narrow screens, left of the terminal on wide ones
     const top = actions.getBoundingClientRect().bottom - r.top, end = hint.getBoundingClientRect().top - r.top;
+    hintX = (document.getElementById('pause').getBoundingClientRect().right - r.left + 16) / cw; hintY = (end - 12) / ch;
     const fit = Math.min(cssW * 0.215, (end - top) / 1.8);
     beside = cssW > cssH && fit < cssW * 0.1;
     midX = beside ? cssW * 0.75 : cssW * 0.5;
@@ -163,20 +170,22 @@
     zb.fill(1e9); gl.fill(0); co.fill(0);
     // road
     const roll = (clock * 1.6) % 0.8;
-    if (s.p < 0.6) for (let gx = -4.8; gx <= 4.8; gx += 0.8) for (let gy = -2; gy <= 2.01; gy += 0.5) {
-      const q = s.project(gx + roll, gy, 0);
-      put(Math.round(q[0]), Math.round(q[1]), 46, 1);
+    if (s.p < 0.6) for (let gx = -4.8; gx <= 4.8; gx += 0.8) for (let gy = -2.4; gy <= 2.41; gy += 1.2) {
+      const x = gx + roll, k = Math.abs(x) > 4 || s.p > 0.35 ? 1 : 2; // short dashes along the way, dimmer at the ends
+      walk(s.project(x, gy, 0), s.project(x + 0.42 * (1 - s.p / 0.6), gy, 0), (a, b, g) => {
+        if (b < hintY || a > hintX) put(a, b, g === 45 ? 61 : g, k); // not under the hint
+      });
     }
     for (let i = 0; i < verts.length; i++) {
       const v = verts[i], q = s.project(v[0], v[1], v[2]);
       vx[i] = q[0]; vy[i] = q[1]; vd[i] = q[2];
     }
     const cut = -2.4 + reveal * 5;
-    for (const [a, b, c, mat, nx, ny, nz] of tris) {
+    const glow = norms.map((n) => (n ? Math.max(0, n[0] * s.L[0] + n[1] * s.L[1] + n[2] * s.L[2]) : 0));
+    for (const [a, b, c, mat, na, nb, nc] of tris) {
       const x0 = vx[a], y0 = vy[a], x1 = vx[b], y1 = vy[b], x2 = vx[c], y2 = vy[c];
       const det = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
       if (Math.abs(det) < 1e-6) continue;
-      const lit = Math.max(0, nx * s.L[0] + ny * s.L[1] + nz * s.L[2]);
       const A = verts[a], B = verts[b], C = verts[c];
       const X0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), X1 = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
       const Y0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), Y1 = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
@@ -189,7 +198,7 @@
         const px = u * A[0] + v * B[0] + w * C[0], py = u * A[1] + v * B[1] + w * C[1], pz = u * A[2] + v * B[2] + w * C[2];
         if (px > cut) continue;
         zb[i] = d;
-        shade(i, mat, lit, px, Math.abs(py), pz, s.p);
+        shade(i, mat, u * glow[na] + v * glow[nb] + w * glow[nc], px, Math.abs(py), pz, s.p);
         if (cut - px < 0.35 && reveal < 1) { gl[i] = HEX.charCodeAt(Math.floor(Math.random() * 16)); co[i] = HOT; }
       }
     }
@@ -222,7 +231,7 @@
         const ax = x < 0 ? AXLES[0] : AXLES[1];
         if (Math.hypot(x - ax, z - R) < 0.42) { gl[i] = 32; co[i] = 1; return; }
         if (x < -1.8 && x > -2.16 && mat === M.SHOULDER && z > 0.47) { gl[i] = 64; co[i] = HOT; return; }
-        if (x > 0.55 && x < 0.95 && z > 0.42 && z < 0.76) { gl[i] = 47; co[i] = 1; return; }
+        if (x > 0.55 && x < 1.2 && z > 0.42 && z < 0.76) { gl[i] = 47; co[i] = 1; return; }
         if ((Math.abs(x + 0.62) < 0.025 || Math.abs(x - 0.42) < 0.025) && z > 0.22) { gl[i] = 124; co[i] = 1; return; }
       }
       if (mat === M.CAP && x > 0 && z > 0.6 && z < 0.8) { gl[i] = 61; co[i] = RED; return; }
@@ -231,6 +240,8 @@
       if (glass && p > 0.5) { gl[i] = 32; co[i] = 1; return; }
       if (glass) { gl[i] = lit > 0.62 ? 47 : 58; co[i] = lit > 0.62 ? 2 : 1; return; }
       if (mat === M.TOP && x > 0.85 && x < 1.75 && y < 0.5 && Math.floor(x * 9) % 2) { gl[i] = 45; co[i] = 1; return; }
+      if (mat === M.GLASS) l = Math.min(l, lerp(1, 0.42, Math.max(0, Math.min(1, (x + 1.3) / 0.4)))); // pillars: too small for a highlight, it would read as a stray triangle
+      if (side) l *= 1 - 0.55 * ease(Math.max(0, Math.min(1, (x - 1.1) / 0.95))); // the highlight fades out over the rear wheel
       l = Math.min(1, l);
       if (p > 0) l = l * (1 - 0.62 * p);
       chr = RAMP.charCodeAt(Math.min(RAMP.length - 1, Math.floor(l * RAMP.length)));
