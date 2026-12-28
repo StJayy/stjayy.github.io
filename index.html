@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Federico Toni, cybersecurity engineer</title>
+<meta name="description" content="Federico Toni, cybersecurity engineer at Automobili Lamborghini who writes software: Python, C and C++, from security test tools to web apps.">
+<meta property="og:title" content="Federico Toni tests cars against hackers">
+<meta property="og:description" content="Cybersecurity engineer who writes software. This site answers real diagnostic requests.">
+<meta property="og:type" content="profile">
+<meta name="theme-color" content="#07173a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/car.js" defer></script>
+<script src="js/ecu.js" defer></script>
+<script src="js/demos.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>&gt;</b> federico toni</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#work">work</a></li>
+        <li><a href="#projects">projects</a></li>
+        <li class="out"><a href="https://github.com/StJayy" rel="me noopener">github</a></li>
+        <li class="out"><a href="https://www.linkedin.com/in/federico-toni-cybersec/" rel="me noopener">linkedin</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="stage">
+    <div class="layer"><canvas id="car" aria-hidden="true"></canvas></div>
+
+    <section class="hero" aria-labelledby="h">
+      <div class="wrap">
+        <h1 id="h"><span>Federico Toni</span> <span>tests cars</span> <span>against hackers.</span></h1>
+        <p class="lead">Cybersecurity engineer at Automobili Lamborghini who writes software: Python, C and C++, from test tools to web apps.</p>
+        <div class="actions">
+          <a class="btn btn-main" href="https://www.linkedin.com/in/federico-toni-cybersec/" rel="me noopener">LinkedIn</a>
+          <a class="btn" href="https://github.com/StJayy" rel="me noopener">GitHub</a>
+        </div>
+        <div class="hint" id="hint" hidden><span>Drag the car to turn it.</span><button class="quiet" id="pause" type="button">Pause animation</button></div>
+      </div>
+    </section>
+
+    <section class="diag" id="diagnose" aria-labelledby="d" hidden>
+      <div class="wrap">
+        <div class="diag-panel">
+          <h2 id="d">Plug in and ask.</h2>
+          <p>This page answers UDS, the protocol a workshop tool uses to question a car. Press a request, or type your own.</p>
+          <div class="keys" id="keys">
+            <button class="key" type="button" data-cmd="22 20 01">Who are you?</button>
+            <button class="key" type="button" data-cmd="22 20 02">Current job</button>
+            <button class="key" type="button" data-cmd="22 20 03">Stack</button>
+            <button class="key" type="button" data-cmd="22 20 06">Projects</button>
+            <button class="key" type="button" data-cmd="scan">Scan all</button>
+          </div>
+          <div class="term">
+            <div class="log" id="log" role="log" aria-label="Diagnostic session" tabindex="0"></div>
+            <form class="prompt" id="prompt">
+              <label for="cmd">can0 &gt;</label>
+              <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="22 20 01 or help">
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="band" id="work" aria-labelledby="w">
+    <div class="wrap">
+      <h2 id="w">Dozens of ECUs tested so far.</h2>
+      <ol class="graph">
+        <li class="head">
+          <time datetime="2026-06">Jun 2026</time>
+          <div>
+            <h3>Automotive Cybersecurity Engineer</h3>
+            <p class="where">Automobili Lamborghini, Sant’Agata Bolognese</p>
+            <ul class="dash">
+              <li>I design and build Python tools that automate security testing: scanners, diagnostics and log parsers.</li>
+              <li>I validate control units against UN R155 and ISO/SAE 21434, on hardware-in-the-loop benches too.</li>
+              <li>I check access control, TLS and intrusion detection.</li>
+              <li>I triage external penetration test reports and follow the fixes.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-05">May 2026</time>
+          <div>
+            <h3>SOC analyst intern</h3>
+            <p class="where">IFIConsulting, Modena</p>
+            <p>Live monitoring, alert triage and incident analysis on SIEM and EDR platforms.</p>
+          </div>
+        </li>
+        <li class="merge">
+          <time datetime="2026-04">Apr 2026</time>
+          <div>
+            <h3>MSc in Computer Engineering</h3>
+            <p class="where">University of Modena and Reggio Emilia, Cloud &amp; Cybersecurity</p>
+          </div>
+        </li>
+        <li class="side">
+          <time datetime="2025-09">Sep 2025</time>
+          <div>
+            <h3>Thesis research on vehicle networks</h3>
+            <p class="where">MASA, the Modena Automotive Smart Area</p>
+            <p>In-vehicle protocols, and prototypes for anomaly detection and security testing.</p>
+          </div>
+        </li>
+        <li class="join">
+          <time datetime="2022-02">Feb 2022</time>
+          <div>
+            <h3>BSc in Computer Engineering</h3>
+            <p class="where">University of Modena and Reggio Emilia</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="stack" aria-labelledby="s">
+    <div class="wrap">
+      <h2 id="s">What I work with.</h2>
+      <div class="tree">
+        <div><h3>code/</h3><ul><li>Python</li><li>C, C++</li><li>Bash, Linux</li><li>Git</li><li>Test automation</li></ul></div>
+        <div><h3>security/</h3><ul><li>Protocol analysis</li><li>Intrusion detection</li><li>TLS, PKI</li><li>Vulnerability triage</li><li>Penetration testing</li></ul></div>
+        <div><h3>car/</h3><ul><li>UN R155, ISO/SAE 21434</li><li>UDS (ISO 14229)</li><li>CAN, CAN-FD, XCP</li><li>Automotive Ethernet</li><li>Hardware-in-the-loop</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="projects" aria-labelledby="p">
+    <div class="wrap">
+      <h2 id="p">Open a project.</h2>
+      <div class="files">
+        <details open>
+          <summary><h3>Master’s thesis</h3><span>Catching connected cars that lie</span></summary>
+          <div class="inside">
+            <p>Connected cars broadcast their position to each other. My thesis tracks them, on real and simulated data, to catch the ones that make it up.</p>
+            <div id="road" hidden>
+              <div class="screen"><pre id="roadpre" aria-hidden="true"></pre></div>
+              <div class="keys" id="liars" role="group" aria-label="Choose which car lies">
+                <button class="key" type="button" data-liar="0">Car A lies</button>
+                <button class="key" type="button" data-liar="1" aria-pressed="true">Car B lies</button>
+                <button class="key" type="button" data-liar="2">Car C lies</button>
+                <button class="key" type="button" data-liar="-1">All honest</button>
+              </div>
+              <p class="note after" id="roadsay" aria-live="polite"></p>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary><h3>Voli</h3><span>Personal and ongoing: flight search across every nearby airport</span></summary>
+          <div class="inside">
+            <p>A personal project, still in progress, that I build only for my own use. In Python and JavaScript, it checks every airport around two cities, compares one ticket with separate ones, and adds what it costs to get there.</p>
+            <p><a href="https://github.com/StJayy/Search_Flights_Project" rel="noopener">Read the Voli code</a></p>
+            <img class="shot" id="shot" src="img/voli-ricerca.webp" width="1440" height="900" loading="lazy" alt="Voli’s search page at night: a 3D plane above the clouds, set from Bologna to Barcelona">
+            <div class="keys" id="shots" role="group" aria-label="Choose a screenshot" hidden>
+              <button class="key" type="button" aria-pressed="true" data-src="img/voli-ricerca.webp" data-alt="Voli’s search page at night: a 3D plane above the clouds, set from Bologna to Barcelona">Search</button>
+              <button class="key" type="button" aria-pressed="false" data-src="img/voli-mappa.webp" data-alt="A map with a circle around Bologna, showing the airports within 150 km">Radius</button>
+              <button class="key" type="button" aria-pressed="false" data-src="img/voli-risultati.webp" data-alt="Results: the cheapest option by ticket type and a table of prices by date">Results</button>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary><h3>LibraryF</h3><span>A thread-safe queue where nobody waits forever</span></summary>
+          <div class="inside">
+            <p>A C11 library, written for a university course on real-time systems. With priorities on, a dedicated thread ages whatever is waiting, so low-priority items still get their turn.</p>
+            <p><a href="https://github.com/StJayy/RTESproject" rel="noopener">Read the C code</a></p>
+            <div id="queue" hidden>
+              <div class="screen"><pre id="qpre" role="img" aria-label="Items waiting in the queue"></pre></div>
+              <div class="keys" id="policy" role="group" aria-label="Scheduling policy">
+                <button class="key" type="button" data-policy="FIFO">FIFO</button>
+                <button class="key" type="button" data-policy="LIFO">LIFO</button>
+                <button class="key" type="button" data-policy="PRIORITY" aria-pressed="true">PRIORITY</button>
+              </div>
+              <div class="keys">
+                <button class="key" type="button" id="push">Push an item</button>
+                <button class="key" type="button" id="pull">Pull the next</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <p class="after">In my spare time I also play Hack The Box. My <a href="https://github.com/StJayy/CyberSecurity" rel="noopener">notes are on GitHub</a>, in Italian.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <h2>Talk to me</h2>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/federico-toni-cybersec/" rel="me noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/StJayy" rel="me noopener">GitHub</a></li>
+    </ul>
+    <p>No cookies, no trackers, no third-party requests. Personal site, not affiliated with any employer.</p>
+  </div>
+</footer>
+</body>
+</html>

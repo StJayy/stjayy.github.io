@@ -1,0 +1,40 @@
+/* Colours come from Modena's flag: yellow on blue. Yellow = what you send, pale blue = what the page answers. */
+:root {
+  color-scheme: dark;
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.1875rem;
+  --text-title: clamp(1.25rem, 0.6vw + 1rem, 1.5rem);
+  --text-section: clamp(1.75rem, 2.4vw + 0.75rem, 3rem);
+  --text-display: clamp(2.1rem, 4.4vw + 0.4rem, 4rem);
+
+  --color-paper: oklch(21% 0.075 264);
+  --color-paper-2: oklch(25% 0.08 264);
+  --color-paper-3: oklch(32% 0.09 264);
+  --color-ink: oklch(94% 0.015 95);
+  --color-ink-2: oklch(81% 0.03 255);
+  --color-muted: oklch(71% 0.045 258);
+  --color-rule: oklch(42% 0.085 262);
+  --color-accent: oklch(87% 0.17 93);
+  --color-accent-ink: oklch(20% 0.05 264);
+  --color-reply: oklch(80% 0.095 235);
+  --color-error: oklch(74% 0.16 30);
+  --color-focus: oklch(94% 0.015 95);
+
+  --color-car-1: oklch(41% 0.1 262);
+  --color-car-2: oklch(51% 0.11 260);
+  --color-car-3: oklch(62% 0.105 256);
+  --color-car-4: oklch(75% 0.095 250);
+  --color-car-5: oklch(92% 0.045 240);
+  --color-bus: oklch(62% 0.12 90);
+
+  --font-body: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", "Roboto Mono", Consolas, monospace;
+  --font-display: var(--font-body);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --container: 1280px; --gutter: 40px;
+  --section-gap: 144px;
+  --radius: 3px;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap: 104px; } }
+@media (max-width: 40rem) { :root { --gutter: 18px; --section-gap: 80px; } }
