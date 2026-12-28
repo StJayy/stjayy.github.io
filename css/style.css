@@ -66,7 +66,7 @@ h1 span { display: block; }
 .hint { margin-top: auto; padding-block: var(--space-md); display: flex; gap: var(--space-lg); align-items: center; color: var(--color-muted); font-size: var(--text-sm); }
 
 .diag { min-height: 100svh; display: flex; align-items: center; padding-block: var(--space-3xl); }
-.diag-panel { width: min(100%, 700px); margin-left: auto; }
+.diag-panel { width: min(700px, 100% - 300px); margin-left: auto; } /* 300px: the wiring map */
 .diag-panel > p { margin-top: var(--space-md); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-lg); }
 .term { margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius); background: var(--color-paper-2); }
@@ -152,6 +152,13 @@ h1 span { display: block; }
 
 .after { margin-top: var(--space-lg); }
 
+/* 404.html */
+.lost { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: var(--space-3xl); }
+.lost h1 { font-size: var(--text-display); line-height: 1.1; letter-spacing: -0.04em; }
+.lost .screen { margin-top: var(--space-lg); max-width: 100%; }
+.lost .screen pre { white-space: pre-wrap; }
+.lost > p { margin-top: var(--space-lg); }
+
 /* end */
 .end { margin-top: var(--section-gap); background: var(--color-accent); color: var(--color-accent-ink); padding-block: var(--space-3xl) var(--space-lg); }
 .end :focus-visible { outline-color: var(--color-accent-ink); }
@@ -168,6 +175,17 @@ h1 span { display: block; }
   .diag-panel { width: 100%; }
   .tree { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 }
+/* wider than tall: the car moves beside the text (js/car.js) */
+@media (max-width: 60rem) and (orientation: landscape) {
+  .lead { max-width: min(34ch, 44vw); }
+}
+@media (max-width: 60rem) and (max-height: 30rem) and (orientation: landscape) {
+  .hero > .wrap { padding-top: var(--space-xs); }
+  h1 { font-size: var(--text-display); line-height: 1.1; }
+  h1 span { display: inline; }
+  .lead { font-size: var(--text-md); margin-top: var(--space-sm); }
+  .actions { margin-top: var(--space-md); }
+}
 @media (max-width: 40rem) {
   .top li:not(.out) { display: none; }
   .top ul { gap: var(--space-md); }
@@ -183,6 +201,11 @@ h1 span { display: block; }
   #queue pre { font-size: 0.8125rem; }
   .files summary { grid-template-columns: 3ch minmax(0, 1fr); column-gap: var(--space-sm); }
   .files summary span { grid-column: 2; }
+}
+@media (max-width: 22rem) {
+  .top { font-size: var(--text-sm); }
+  .top .wrap { gap: var(--space-md); }
+  .top ul { gap: var(--space-sm); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

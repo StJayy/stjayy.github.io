@@ -101,6 +101,8 @@
   // ---- grid
   let W = 0, H = 0, cw = 7, ch = 13, cssW = 0, cssH = 0, zb, gl, co;
   const vx = new Float32Array(verts.length), vy = new Float32Array(verts.length), vd = new Float32Array(verts.length);
+  const actions = document.querySelector('.actions'), hint = document.getElementById('hint'), panel = document.querySelector('.diag-panel');
+  let beside = false, midX = 0, midY = 0, size = 1, edge = 0;
   const resize = () => {
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (!r.width || !r.height) return;
@@ -113,6 +115,14 @@
     cw = ctx.measureText('M').width; ch = px * 1.08;
     W = Math.ceil(cssW / cw); H = Math.ceil(cssH / ch);
     zb = new Float32Array(W * H); gl = new Uint16Array(W * H); co = new Uint8Array(W * H);
+    // where the text leaves room: between the buttons and the hint on narrow screens, left of the terminal on wide ones
+    const top = actions.getBoundingClientRect().bottom - r.top, end = hint.getBoundingClientRect().top - r.top;
+    const fit = Math.min(cssW * 0.215, (end - top) / 1.8);
+    beside = cssW > cssH && fit < cssW * 0.1;
+    midX = beside ? cssW * 0.75 : cssW * 0.5;
+    size = beside ? Math.min(cssW * 0.1, cssH * 0.3) : Math.max(fit, cssW * 0.12);
+    midY = beside ? cssH * 0.52 : (top + end) / 2 - size * 0.24;
+    edge = panel.offsetWidth ? panel.getBoundingClientRect().left - r.left - 16 : cssW;
   };
 
   const put = (x, y, c, k) => { if (x >= 0 && y >= 0 && x < W && y < H) { gl[y * W + x] = c; co[y * W + x] = k; } };
@@ -124,9 +134,11 @@
     const p = ease(view), nar = narrow.matches;
     const yaw = lerp(0.45 + 0.26 * Math.sin(clock * 0.28) + drag, -Math.PI / 2, p);
     const pit = lerp(0.23, 1.42, p);
-    const cx = nar ? cssW * 0.5 : lerp(Math.max(cssW * 0.67, cssW / 2 + 180), cssW / 2 - Math.min(cssW / 2 - 40, 600) * 0.62, p);
-    const cy = nar ? cssH * 0.7 : lerp(cssH * 0.64, cssH * 0.53, p);
-    const sc = nar ? cssW * 0.215 : lerp(Math.min(cssW * 0.128, cssH * 0.25, 230), Math.min(cssH * 0.176, cssW * 0.135), p);
+    const map = Math.min(cssH * 0.176, cssW * 0.135);
+    const mx = Math.min(cssW / 2 - Math.min(cssW / 2 - 40, 600) * 0.62, edge - map * 1.05);
+    const cx = nar ? midX : lerp(Math.max(cssW * 0.67, cssW / 2 + 180), mx, p);
+    const cy = nar ? midY : lerp(cssH * 0.64, cssH * 0.53, p);
+    const sc = nar ? size : lerp(Math.min(cssW * 0.128, cssH * 0.25, 230), map, p);
     const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
     const project = (x, y, z) => {
       z -= 0.55;
@@ -284,7 +296,8 @@
   };
   const settle = () => { if (paused) { view = target() > 0.5 ? 1 : 0; reveal = 1; draw(); } };
 
-  new ResizeObserver(() => { resize(); draw(); }).observe(cv);
+  const room = new ResizeObserver(() => { resize(); draw(); });
+  room.observe(cv); room.observe(panel); // the terminal appears after this script
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; wake(); }).observe(cv);
   document.addEventListener('visibilitychange', wake);
   addEventListener('scroll', settle, { passive: true });
@@ -295,7 +308,7 @@
   for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { from = null; });
 
   const btn = document.getElementById('pause');
-  document.getElementById('hint').hidden = false;
+  hint.hidden = false;
   const label = () => { btn.textContent = paused ? 'Play animation' : 'Pause animation'; };
   const setPaused = (v) => {
     paused = v; label();

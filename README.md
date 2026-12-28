@@ -1,6 +1,6 @@
 # federico toni
 
-My personal site: [stjayy.github.io](https://stjayy.github.io)
+My personal site: [federicotoni.dev](https://federicotoni.dev)
 
 A page that behaves like a car's control unit. An ASCII car is drawn character by character on a canvas, and a terminal answers real UDS requests over ISO-TP.
 
