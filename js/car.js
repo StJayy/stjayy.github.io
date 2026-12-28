@@ -102,15 +102,20 @@
   let W = 0, H = 0, cw = 7, ch = 13, cssW = 0, cssH = 0, zb, gl, co;
   const vx = new Float32Array(verts.length), vy = new Float32Array(verts.length), vd = new Float32Array(verts.length);
   const actions = document.querySelector('.actions'), hint = document.getElementById('hint'), panel = document.querySelector('.diag-panel');
+  let np = 13, nw = 8, nameFont = '', carFont = '';
   let beside = false, midX = 0, midY = 0, size = 1, edge = 0, trip = 1;
   const resize = () => {
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (!r.width || !r.height) return;
     cssW = r.width; cssH = r.height;
     cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
-    const px = narrow.matches ? 9 : Math.max(11, Math.min(15, cssW / 110));
+    const px = narrow.matches ? 7 : Math.max(8.5, Math.min(11, cssW / 155)); // small glyphs draw the car, larger ones the names
+    np = narrow.matches ? 9 : Math.max(11, Math.min(15, cssW / 110));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = `600 ${px}px ${tok('--font-body')}`;
+    const face = tok('--font-body');
+    nameFont = `600 ${np}px ${face}`; carFont = `600 ${px}px ${face}`;
+    ctx.font = nameFont; nw = ctx.measureText('M').width;
+    ctx.font = carFont;
     ctx.textBaseline = 'top';
     cw = ctx.measureText('M').width; ch = px * 1.08;
     W = Math.ceil(cssW / cw); H = Math.ceil(cssH / ch);
@@ -241,6 +246,7 @@
     const g = sl < 0.35 ? 45 : sl > 2.4 ? 124 : (b[1] - a[1]) * (b[0] - a[0]) > 0 ? 92 : 47;
     for (let i = 0; i <= n; i++) fn(Math.round(lerp(a[0], b[0], i / n)), Math.round(lerp(a[1], b[1], i / n)), g, i / n);
   };
+  const marks = [];
   const harness = (s) => {
     const cut = -2.4 + reveal * 5, at = {}; // grows with the body, same sweep
     const grow = (from, to) => (x, y, g, t) => {
@@ -259,16 +265,15 @@
         if (c) put(c[0], c[1], HEX.charCodeAt((h * 7 + k * 5) % 16), u.back ? REPLY : k < 4 ? HOT : BUS);
       }
     }
+    marks.length = 0;
     for (const k in NODES) {
       const shown = (cut - NODES[k][0]) / 0.05; // letters of the name typed so far
       if (shown < 0) continue;
       const x = Math.round(at[k][0]), y = Math.round(at[k][1]);
-      put(x - 1, y, 91, HOT); put(x, y, 35, HOT); put(x + 1, y, 93, HOT);
-      if (s.p > 0.9) { // names are typed once the car is clear of the terminal
-        const t = ' ' + NODES[k][3] + ' ';
-        const from = NODES[k][1] < -0.2 ? x - 1 - t.length : x + 2; // names on the left keep off the wires
-        for (let i = 0; i < Math.min(t.length, shown, (s.p - 0.9) * 150); i++) put(from + i, y, t.charCodeAt(i), INK);
-      }
+      put(x, y, 35, HOT);
+      // names are typed once the car is clear of the terminal
+      const name = s.p > 0.9 ? ` ${NODES[k][3]} `.slice(0, Math.max(0, Math.floor(Math.min(shown, (s.p - 0.9) * 150)))) : '';
+      marks.push({ x, y, name, left: NODES[k][1] < -0.2 ? NODES[k][3].length + 2 : 0 }); // names on the left keep off the wires
     }
   };
 
@@ -302,11 +307,32 @@
 
   const paint = () => {
     ctx.clearRect(0, 0, cssW, cssH);
-    for (let k = 1; k < PALETTE.length; k++) {
-      ctx.fillStyle = PALETTE[k];
-      for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
-        if (co[i] === k && gl[i] > 32) ctx.fillText(String.fromCharCode(gl[i]), x * cw, y * ch);
+    // nodes and names sit on top in their own size: empty the cells under them, unless a cloud already took the node
+    const seen = marks.filter((m) => m.x >= 0 && m.y >= 0 && m.x < W && m.y < H && gl[m.y * W + m.x] === 35 && co[m.y * W + m.x] === HOT);
+    for (const m of seen) {
+      m.px = (m.x + 0.5) * cw - 1.5 * nw; m.py = (m.y + 0.5) * ch - np / 2;
+      m.nx = m.left ? m.px - m.left * nw : m.px + 3 * nw;
+      const a = m.name && m.left ? m.nx : m.px, b = m.px + 3 * nw + (m.left ? 0 : m.name.length * nw);
+      for (let y = Math.max(0, Math.floor(m.py / ch)); y < Math.min(H, (m.py + np) / ch); y++) {
+        for (let x = Math.max(0, Math.floor(a / cw)); x < Math.min(W, b / cw); x++) gl[y * W + x] = 0;
       }
+    }
+    // one string per row and colour: far fewer draw calls than one per character
+    ctx.font = carFont;
+    for (let y = 0; y < H; y++) {
+      const rows = [], from = [], to = [];
+      for (let x = 0, i = y * W; x < W; x++, i++) {
+        const k = co[i];
+        if (!k || gl[i] <= 32) continue;
+        if (!rows[k]) { rows[k] = ''; from[k] = to[k] = x; }
+        rows[k] += ' '.repeat(x - to[k]) + String.fromCharCode(gl[i]); to[k] = x + 1;
+      }
+      for (let k = 1; k < PALETTE.length; k++) if (rows[k]) { ctx.fillStyle = PALETTE[k]; ctx.fillText(rows[k], from[k] * cw, y * ch); }
+    }
+    ctx.font = nameFont;
+    for (const m of seen) {
+      ctx.fillStyle = PALETTE[HOT]; ctx.fillText('[#]', m.px, m.py);
+      if (m.name) { ctx.fillStyle = PALETTE[INK]; ctx.fillText(m.name, m.nx, m.py); }
     }
   };
 
