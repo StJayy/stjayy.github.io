@@ -12,7 +12,7 @@
     0x2003: ['stack', 'body', 'Python, C/C++, Java, JavaScript, HTML, CSS, Bash, Linux, Git. TLS/PKI, IDS, penetration test triage. UDS, CAN/CAN-FD, XCP, Automotive Ethernet.'],
     0x2004: ['studies', 'body', 'MSc in Computer Engineering, Cloud & Cybersecurity, University of Modena and Reggio Emilia, 2026.'],
     0x2005: ['links', 'telematics', 'linkedin.com/in/federico-toni-cybersec\ngithub.com/StJayy'],
-    0x2006: ['projects', 'telematics', 'Master’s thesis: Catching connected cars that lie, to prevent cyberattacks.\nLibraryF: A thread-safe queue in C11 where nobody waits forever.\nVoli: Flight search across every nearby airport. Personal and ongoing.'],
+    0x2006: ['projects', 'telematics', 'Master’s thesis: Catching connected cars that lie, to prevent cyberattacks.\nLibraryF: A thread-safe queue in C11 where nobody waits forever.\nDetour: Flight search across every nearby airport. Personal and ongoing.'],
     0xC0DE: ['locked', 'gateway', 'You got in by reading the source. That is the point: a secret shipped to the client is not a secret. Tell me "0xC0DE" on LinkedIn.'],
   };
   const NRC = {
@@ -23,7 +23,7 @@
   };
   const WORDS = {
     who: '22 20 01', whoami: '22 20 01', about: '22 20 01', job: '22 20 02', work: '22 20 02', stack: '22 20 03', skills: '22 20 03',
-    studies: '22 20 04', education: '22 20 04', links: '22 20 05', contact: '22 20 05', linkedin: '22 20 05', github: '22 20 05', projects: '22 20 06', voli: '22 20 06', reset: '11 01',
+    studies: '22 20 04', education: '22 20 04', links: '22 20 05', contact: '22 20 05', linkedin: '22 20 05', github: '22 20 05', projects: '22 20 06', detour: '22 20 06', reset: '11 01',
   };
 
   // ---- the "ECU"

@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript. No build step, no libraries, no third-party requ
 |---|---|
 | `js/car.js` | Software 3D renderer: the car, its wiring and the messages running along it |
 | `js/ecu.js` | A small UDS server and the terminal |
-| `js/demos.js` | The project demos: the lying car, the ageing queue, the Voli screenshots |
+| `js/demos.js` | The project demos: the lying car, the ageing queue, the Detour screenshots |
 
 To try it locally:
 

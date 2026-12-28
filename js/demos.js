@@ -1,4 +1,4 @@
-// Small demos: the Voli screenshots, the lying car, the ageing queue.
+// Small demos: the Detour screenshots, the lying car, the ageing queue.
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -31,7 +31,7 @@
     });
   });
 
-  // ---- Voli screenshots
+  // ---- Detour screenshots
   const shots = $('shots'), shot = $('shot');
   shots.addEventListener('click', (e) => {
     const b = e.target.closest('button');
