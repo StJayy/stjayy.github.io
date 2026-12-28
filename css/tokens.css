@@ -6,6 +6,7 @@
   --text-title: clamp(1.25rem, 0.6vw + 1rem, 1.5rem);
   --text-section: clamp(1.75rem, 2.4vw + 0.75rem, 3rem);
   --text-display: clamp(2.1rem, 4.4vw + 0.4rem, 4rem);
+  --text-name: clamp(4rem, 8.6vw, 7.5rem);
 
   --color-paper: oklch(21% 0.075 264);
   --color-paper-2: oklch(25% 0.08 264);
