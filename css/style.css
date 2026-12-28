@@ -70,7 +70,7 @@ h1 span { display: block; }
 .diag-panel > p { margin-top: var(--space-md); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-lg); }
 .term { margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius); background: var(--color-paper-2); }
-.log { height: 368px; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-md); font-size: var(--text-sm); line-height: 1.55; scrollbar-color: var(--color-rule) transparent; scrollbar-width: thin; }
+.log { height: 368px; overflow-y: auto; padding: var(--space-md); font-size: var(--text-sm); line-height: 1.55; scrollbar-color: var(--color-rule) transparent; scrollbar-width: thin; }
 .log pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .log .tx { color: var(--color-accent); }
 .log .rx { color: var(--color-reply); }

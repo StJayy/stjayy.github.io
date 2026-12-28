@@ -128,11 +128,12 @@
   const put = (x, y, c, k) => { if (x >= 0 && y >= 0 && x < W && y < H) { gl[y * W + x] = c; co[y * W + x] = k; } };
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => t * t * (3 - 2 * t);
+  const TURN = Math.PI * 2;
   let drag = 0, spin = 0, reveal = still.matches ? 1 : 0, clock = 0, view = 0;
 
   const scene = () => {
     const p = ease(view), nar = narrow.matches;
-    const yaw = lerp(0.45 + 0.26 * Math.sin(clock * 0.28) + drag, -Math.PI / 2, p);
+    const yaw = lerp(0.45 + 0.26 * Math.sin(clock * 0.28) + drag, Math.PI / 2, p); // nose down: the shortest turn from the hero view
     const pit = lerp(0.23, 1.42, p);
     const map = Math.min(cssH * 0.176, cssW * 0.135);
     const mx = Math.min(cssW / 2 - Math.min(cssW / 2 - 40, 600) * 0.62, edge - map * 1.05);
@@ -284,6 +285,7 @@
     last = t;
     const st = Math.min(dt, 0.1);
     clock += st; spin -= st * 3;
+    if (view < 0.01 && !from) drag -= Math.round((drag - 1.1) / TURN) * TURN; // forget whole turns, or scrolling would unwind them
     reveal = Math.min(1, reveal + st / 1.5);
     view += (target() - view) * Math.min(1, st * 9);
     for (let i = pulses.length - 1; i >= 0; i--) if ((pulses[i].t += st / 0.75) > 1.15) pulses.splice(i, 1);
