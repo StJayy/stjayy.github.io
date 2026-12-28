@@ -105,11 +105,11 @@
   let np = 13, nw = 8, nameFont = '', carFont = '';
   let beside = false, midX = 0, midY = 0, size = 1, edge = 0, trip = 1;
   const resize = () => {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect(), dpr = Math.min(narrow.matches ? 3 : 2, devicePixelRatio || 1); // phones have 3 dots per pixel
     if (!r.width || !r.height) return;
     cssW = r.width; cssH = r.height;
     cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
-    const px = narrow.matches ? 7 : Math.max(8.5, Math.min(11, cssW / 155)); // small glyphs draw the car, larger ones the names
+    const px = narrow.matches ? Math.max(5, 8 / dpr, cssW / 150) : Math.max(8, cssW / 260); // small glyphs draw the car, larger ones the names
     np = narrow.matches ? 9 : Math.max(11, Math.min(15, cssW / 110));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const face = tok('--font-body');
