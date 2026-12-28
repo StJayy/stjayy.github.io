@@ -134,14 +134,14 @@
   const part = (a, b) => ease(Math.max(0, Math.min(1, (pos - a) / (b - a)))); // progress between two points of the way down
 
   const scene = () => {
-    const p = part(0.06, 0.78), slide = part(0.02, 0.5), nar = narrow.matches;
+    const p = part(0.12, 0.92), nar = narrow.matches;
     const yaw = lerp(0.45 + 0.26 * Math.sin(clock * 0.28) + drag, -Math.PI / 2, p); // nose up
     const pit = lerp(0.23, 1.42, p);
     const map = Math.min(cssH * 0.176, cssW * 0.135);
     const mx = Math.min(cssW / 2 - Math.min(cssW / 2 - 40, 600) * 0.62, edge - map * 1.05);
-    const cx = nar ? midX : lerp(Math.max(cssW * 0.67, cssW / 2 + 180), mx, slide);
+    const cx = nar ? midX : lerp(Math.max(cssW * 0.67, cssW / 2 + 180), mx, p);
     const cy = nar ? midY : lerp(cssH * 0.64, cssH * 0.53, p);
-    const sc = nar ? size : lerp(Math.min(cssW * 0.128, cssH * 0.25, 230), map, p) * (1 - 0.36 * Math.sin(Math.PI * p)); // pulls back while it turns, to fit beside the terminal
+    const sc = nar ? size : lerp(Math.min(cssW * 0.128, cssH * 0.25, 230), map, p);
     const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
     const project = (x, y, z) => {
       z -= 0.55;
@@ -264,25 +264,38 @@
       if (shown < 0) continue;
       const x = Math.round(at[k][0]), y = Math.round(at[k][1]);
       put(x - 1, y, 91, HOT); put(x, y, 35, HOT); put(x + 1, y, 93, HOT);
-      if (s.p > 0.75) {
+      if (s.p > 0.9) { // names are typed once the car is clear of the terminal
         const t = ' ' + NODES[k][3] + ' ';
         const from = NODES[k][1] < -0.2 ? x - 1 - t.length : x + 2; // names on the left keep off the wires
-        for (let i = 0; i < Math.min(t.length, shown); i++) put(from + i, y, t.charCodeAt(i), INK);
+        for (let i = 0; i < Math.min(t.length, shown, (s.p - 0.9) * 150); i++) put(from + i, y, t.charCodeAt(i), INK);
       }
     }
   };
 
-  // nothing is drawn behind the words: the car frays out as it gets near them
-  const words = [panel, actions, document.querySelector('.lead')];
-  const clear = (p) => {
-    const r = cv.getBoundingClientRect(), soft = 36 * (1 - p);
+  // the car passes behind the words: a dark cloud around each of them swallows its characters
+  const words = ['.hero h1', '.lead', '.actions', '.diag h2', '.diag-panel > p', '.keys', '.term'].map((q) => document.querySelector(q));
+  const range = document.createRange();
+  const cloud = (p) => {
+    const r = cv.getBoundingClientRect(), soft = 14 + 110 * (1 - p);
     for (const el of words) {
-      const b = el.getBoundingClientRect(), l = b.left - r.left - 8, t = b.top - r.top - 8, e = b.right - r.left + 8, d = b.bottom - r.top + 8;
-      if (!b.width || d < 0 || t > cssH) continue;
-      const x1 = Math.min(W, Math.ceil((e + soft) / cw)), y1 = Math.min(H, Math.ceil((d + soft) / ch));
-      for (let y = Math.max(0, Math.floor((t - soft) / ch)); y < y1; y++) for (let x = Math.max(0, Math.floor((l - soft) / cw)); x < x1; x++) {
-        const X = (x + 0.5) * cw, Y = (y + 0.5) * ch, far = Math.max(l - X, X - e, t - Y, Y - d);
-        if (far <= 0 || far < soft * ((x * 7 + y * 13) % 10) / 10) gl[y * W + x] = 0;
+      range.selectNodeContents(el);
+      const b = (el.matches('.term') ? el : range).getBoundingClientRect();
+      const l = b.left - r.left, t = b.top - r.top, e = b.right - r.left, d = b.bottom - r.top;
+      if (!b.width || d + soft < 0 || t - soft > cssH) continue;
+      const x0 = Math.max(0, Math.floor((l - soft) / cw)), x1 = Math.min(W, Math.ceil((e + soft) / cw));
+      const y0 = Math.max(0, Math.floor((t - soft) / ch)), y1 = Math.min(H, Math.ceil((d + soft) / ch));
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const i = y * W + x;
+        if (!gl[i]) continue;
+        const X = (x + 0.5) * cw, Y = (y + 0.5) * ch, u = (X - l) / 26, v = (Y - t) / 26;
+        const far = Math.hypot(Math.max(l - X, X - e, 0), Math.max(t - Y, Y - d, 0)) / soft;
+        const thin = far + 0.16 * (Math.sin(u * 0.9 + v * 0.6) + Math.sin(u * 0.4 - v * 1.3)) * Math.min(1, far * 4); // uneven edge, like smoke
+        if (thin < 0.3) gl[i] = 0;
+        else if (thin < 1) {
+          const lit = (thin - 0.3) / 0.7;
+          if (((x * 7 + y * 13) % 10) / 10 > lit * 1.6) gl[i] = 0;
+          else if (co[i] < 6 || lit < 0.5) co[i] = Math.min(co[i], 1 + Math.floor(lit * 4));
+        }
       }
     }
   };
@@ -302,7 +315,7 @@
     if (!W) return;
     const gone = narrow.matches ? 0 : part(0.01, 0.11); // the hint makes way for the car
     hint.style.opacity = 1 - gone; hint.classList.toggle('gone', gone === 1);
-    const s = scene(); raster(s); outline(s.p); harness(s); if (!narrow.matches && pos > 0.01) clear(s.p); paint();
+    const s = scene(); raster(s); outline(s.p); harness(s); if (!narrow.matches && pos > 0.01) cloud(s.p); paint();
   };
 
   let paused = still.matches, visible = true, last = 0, idle = 0, queued = false;
@@ -314,7 +327,7 @@
     last = t;
     const st = Math.min(dt, 0.1);
     clock += st; spin -= st * 3;
-    if (pos < 0.06 && !from) drag -= Math.round((drag + 2) / TURN) * TURN; // forget whole turns, or scrolling would unwind them
+    if (pos < 0.12 && !from) drag -= Math.round((drag + 2) / TURN) * TURN; // forget whole turns, or scrolling would unwind them
     reveal = Math.min(1, reveal + st / 1.5);
     pos += (target() - pos) * Math.min(1, st * 9);
     for (let i = pulses.length - 1; i >= 0; i--) if ((pulses[i].t += st / 0.75) > 1.15) pulses.splice(i, 1);

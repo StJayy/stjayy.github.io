@@ -68,7 +68,7 @@ h1 span { display: block; }
 .hint.gone { pointer-events: none; }
 .hint:has(:focus-visible) { opacity: 1 !important; pointer-events: auto; } /* never hide the pause button from the keyboard */
 
-.diag { min-height: 100svh; display: flex; align-items: center; padding-block: var(--space-3xl); margin-top: 50svh; } /* room for the car to turn on its own */
+.diag { min-height: 100svh; display: flex; align-items: center; padding-block: var(--space-3xl); }
 .diag-panel { width: min(700px, 100% - 300px); margin-left: auto; } /* 300px: the wiring map */
 .diag-panel > p { margin-top: var(--space-md); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-lg); }
@@ -174,7 +174,7 @@ h1 span { display: block; }
 
 @media (max-width: 60rem) {
   #car { position: static; }
-  .diag { min-height: 0; padding-block: var(--space-2xl) 0; margin-top: 0; }
+  .diag { min-height: 0; padding-block: var(--space-2xl) 0; }
   .diag-panel { width: 100%; }
   .tree { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 }
