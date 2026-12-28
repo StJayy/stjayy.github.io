@@ -5,7 +5,6 @@
   const $ = (id) => document.getElementById(id);
   const log = $('log'), form = $('prompt'), input = $('cmd');
   if (!log) return;
-  $('diagnose').hidden = false;
 
   const DIDS = {
     0x2001: ['who', 'telematics', 'Federico Toni, cybersecurity engineer who writes software. I live in Modena and work in Sant’Agata Bolognese. I speak Italian and English (Cambridge FCE).'],
@@ -133,7 +132,7 @@
   };
   const exchange = (q) => {
     const did = q[0] === 0x22 && q.length === 3 ? (q[1] << 8) | q[2] : 0;
-    if (window.car) window.car.pulse(did && DIDS[did] ? DIDS[did][1] : 'engine');
+    window.car?.pulse?.(did && DIDS[did] ? DIDS[did][1] : 'engine');
     const a = serve(q), bad = a[0] === 0x7F;
     frames('7E0', q).forEach((f) => line('tx', f));
     const rx = frames('7E8', a);
@@ -147,7 +146,7 @@
     const said = line(bad ? 'said no' : 'said', meaning(a), 'p');
     if (did === 0x2005) links(said);
     if (did === 0x2006) records(said);
-    if (a[0] === 0x51 && window.car) window.car.reboot();
+    if (a[0] === 0x51) window.car?.reboot?.(); // without car.js, window.car is the canvas itself
     log.scrollTop = log.scrollHeight;
   };
 
@@ -164,7 +163,7 @@
       if (run !== scanning) return;
       if (i === list.length) { line('said', `${list.length} of 65536 answer. Read one with 22 and its number.`, 'p'); return; }
       const did = list[i], shut = did === 0xC0DE && !unlocked;
-      if (window.car) window.car.pulse(DIDS[did][1]);
+      window.car?.pulse?.(DIDS[did][1]);
       line(shut ? 'no' : 'rx', `22 ${hex(did >> 8)} ${hex(did & 255)}   ${shut ? 'refused, locked' : DIDS[did][0]}`);
       if (window.car && window.car.paused) step(i + 1); else setTimeout(step, 220, i + 1);
     };

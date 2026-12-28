@@ -15,7 +15,6 @@
 
   // ---- Voli screenshots
   const shots = $('shots'), shot = $('shot');
-  shots.hidden = false;
   shots.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (b) { press(shots, b); shot.src = b.dataset.src; shot.alt = b.dataset.alt; }
@@ -24,7 +23,6 @@
   // ---- V2X: a simplified illustration of misbehaviour detection.
   // Each car broadcasts position and speed. The tracker smooths the gap between the speed a car declares
   // and the speed its positions imply; when the gap stays large, the car is flagged.
-  $('road').hidden = false;
   const pre = $('roadpre'), say = $('roadsay');
   const cars = [{ n: 'A', x: 8, v: 21 }, { n: 'B', x: 52, v: 24 }, { n: 'C', x: 96, v: 18 }].map((c) => ({ ...c, seen: c.x, err: 0 }));
   const LIMIT = 5, ROAD = 132; // m/s, metres
@@ -85,7 +83,6 @@
 
   // ---- LibraryF: same rules as the C code, slowed down so you can watch.
   // Age grows by 1 each cycle; at 10 it resets and the priority goes up by 1, to a maximum of 10.
-  $('queue').hidden = false;
   const box = $('qpre'), MAX = 7;
   let policy = 'PRIORITY', id = 0, gone = '';
   let items = [2, 7, 4, 9, 1].map((prio) => ({ id: ++id, prio, age: 0 }));

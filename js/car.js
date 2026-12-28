@@ -87,8 +87,8 @@
 
   // ---- the network inside: a generic layout, not any real car
   const NODES = {
-    port: [-0.62, 0.52, 0.5, 'OBD port'], gateway: [-0.5, -0.1, 0.5, 'gateway'], brakes: [-1.5, 0.12, 0.5, 'brakes'],
-    telematics: [0.18, 0.3, 1.02, 'telematics'], body: [0.3, -0.5, 0.55, 'body'], engine: [1.25, 0.0, 0.7, 'engine'],
+    port: [-0.7, -0.4, 0.5, 'OBD port'], gateway: [-0.5, 0.1, 0.5, 'gateway'], brakes: [-1.5, -0.12, 0.5, 'brakes'],
+    telematics: [0.18, -0.3, 1.02, 'telematics'], body: [0.3, 0.5, 0.55, 'body'], engine: [1.25, 0.0, 0.7, 'engine'],
   };
   const ENDS = ['brakes', 'telematics', 'body', 'engine'];
   const pulses = [];
@@ -102,7 +102,7 @@
   let W = 0, H = 0, cw = 7, ch = 13, cssW = 0, cssH = 0, zb, gl, co;
   const vx = new Float32Array(verts.length), vy = new Float32Array(verts.length), vd = new Float32Array(verts.length);
   const actions = document.querySelector('.actions'), hint = document.getElementById('hint'), panel = document.querySelector('.diag-panel');
-  let beside = false, midX = 0, midY = 0, size = 1, edge = 0;
+  let beside = false, midX = 0, midY = 0, size = 1, edge = 0, trip = 1;
   const resize = () => {
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (!r.width || !r.height) return;
@@ -122,6 +122,7 @@
     midX = beside ? cssW * 0.75 : cssW * 0.5;
     size = beside ? Math.min(cssW * 0.1, cssH * 0.3) : Math.max(fit, cssW * 0.12);
     midY = beside ? cssH * 0.52 : (top + end) / 2 - size * 0.24;
+    trip = document.getElementById('diagnose').offsetTop || innerHeight; // scroll from the hero to the terminal
     edge = panel.offsetWidth ? panel.getBoundingClientRect().left - r.left - 16 : cssW;
   };
 
@@ -129,17 +130,18 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => t * t * (3 - 2 * t);
   const TURN = Math.PI * 2;
-  let drag = 0, spin = 0, reveal = still.matches ? 1 : 0, clock = 0, view = 0;
+  let drag = 0, spin = 0, reveal = still.matches ? 1 : 0, clock = 0, pos = 0;
+  const part = (a, b) => ease(Math.max(0, Math.min(1, (pos - a) / (b - a)))); // progress between two points of the way down
 
   const scene = () => {
-    const p = ease(view), nar = narrow.matches;
-    const yaw = lerp(0.45 + 0.26 * Math.sin(clock * 0.28) + drag, Math.PI / 2, p); // nose down: the shortest turn from the hero view
+    const p = part(0.06, 0.78), slide = part(0.02, 0.5), nar = narrow.matches;
+    const yaw = lerp(0.45 + 0.26 * Math.sin(clock * 0.28) + drag, -Math.PI / 2, p); // nose up
     const pit = lerp(0.23, 1.42, p);
     const map = Math.min(cssH * 0.176, cssW * 0.135);
     const mx = Math.min(cssW / 2 - Math.min(cssW / 2 - 40, 600) * 0.62, edge - map * 1.05);
-    const cx = nar ? midX : lerp(Math.max(cssW * 0.67, cssW / 2 + 180), mx, p);
+    const cx = nar ? midX : lerp(Math.max(cssW * 0.67, cssW / 2 + 180), mx, slide);
     const cy = nar ? midY : lerp(cssH * 0.64, cssH * 0.53, p);
-    const sc = nar ? size : lerp(Math.min(cssW * 0.128, cssH * 0.25, 230), map, p);
+    const sc = nar ? size : lerp(Math.min(cssW * 0.128, cssH * 0.25, 230), map, p) * (1 - 0.36 * Math.sin(Math.PI * p)); // pulls back while it turns, to fit beside the terminal
     const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
     const project = (x, y, z) => {
       z -= 0.55;
@@ -237,14 +239,18 @@
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
     const sl = Math.abs(b[1] - a[1]) / (Math.abs(b[0] - a[0]) + 1e-6);
     const g = sl < 0.35 ? 45 : sl > 2.4 ? 124 : (b[1] - a[1]) * (b[0] - a[0]) > 0 ? 92 : 47;
-    for (let i = 0; i <= n; i++) fn(Math.round(lerp(a[0], b[0], i / n)), Math.round(lerp(a[1], b[1], i / n)), g);
+    for (let i = 0; i <= n; i++) fn(Math.round(lerp(a[0], b[0], i / n)), Math.round(lerp(a[1], b[1], i / n)), g, i / n);
   };
   const harness = (s) => {
-    if (reveal < 1) return;
-    const at = {};
+    const cut = -2.4 + reveal * 5, at = {}; // grows with the body, same sweep
+    const grow = (from, to) => (x, y, g, t) => {
+      const left = cut - lerp(from, to, t);
+      if (left < 0) return;
+      if (left < 0.35 && reveal < 1) put(x, y, HEX.charCodeAt(Math.floor(Math.random() * 16)), HOT); else put(x, y, g, BUS);
+    };
     for (const k in NODES) at[k] = s.project(NODES[k][0], NODES[k][1], NODES[k][2]);
-    for (const k in NODES) if (k !== 'gateway') walk(at.gateway, at[k], (x, y, g) => put(x, y, g, BUS));
-    for (const u of pulses) {
+    for (const k in NODES) if (k !== 'gateway') walk(at.gateway, at[k], grow(NODES.gateway[0], NODES[k][0]));
+    if (reveal >= 1) for (const u of pulses) {
       const cells = [];
       for (let i = 0; i < 2; i++) walk(at[u.path[i]], at[u.path[i + 1]], (x, y) => cells.push([x, y]));
       const h = Math.floor(ease(Math.min(1, u.t)) * (cells.length + 5));
@@ -254,11 +260,29 @@
       }
     }
     for (const k in NODES) {
+      const shown = (cut - NODES[k][0]) / 0.05; // letters of the name typed so far
+      if (shown < 0) continue;
       const x = Math.round(at[k][0]), y = Math.round(at[k][1]);
       put(x - 1, y, 91, HOT); put(x, y, 35, HOT); put(x + 1, y, 93, HOT);
       if (s.p > 0.75) {
         const t = ' ' + NODES[k][3] + ' ';
-        for (let i = 0; i < t.length; i++) put(x + 2 + i, y, t.charCodeAt(i), INK);
+        const from = NODES[k][1] < -0.2 ? x - 1 - t.length : x + 2; // names on the left keep off the wires
+        for (let i = 0; i < Math.min(t.length, shown); i++) put(from + i, y, t.charCodeAt(i), INK);
+      }
+    }
+  };
+
+  // nothing is drawn behind the words: the car frays out as it gets near them
+  const words = [panel, actions, document.querySelector('.lead')];
+  const clear = (p) => {
+    const r = cv.getBoundingClientRect(), soft = 36 * (1 - p);
+    for (const el of words) {
+      const b = el.getBoundingClientRect(), l = b.left - r.left - 8, t = b.top - r.top - 8, e = b.right - r.left + 8, d = b.bottom - r.top + 8;
+      if (!b.width || d < 0 || t > cssH) continue;
+      const x1 = Math.min(W, Math.ceil((e + soft) / cw)), y1 = Math.min(H, Math.ceil((d + soft) / ch));
+      for (let y = Math.max(0, Math.floor((t - soft) / ch)); y < y1; y++) for (let x = Math.max(0, Math.floor((l - soft) / cw)); x < x1; x++) {
+        const X = (x + 0.5) * cw, Y = (y + 0.5) * ch, far = Math.max(l - X, X - e, t - Y, Y - d);
+        if (far <= 0 || far < soft * ((x * 7 + y * 13) % 10) / 10) gl[y * W + x] = 0;
       }
     }
   };
@@ -273,8 +297,13 @@
     }
   };
 
-  const target = () => (narrow.matches ? 0 : Math.max(0, Math.min(1, (scrollY / innerHeight - 0.15) / 0.7)));
-  const draw = () => { if (!W) return; const s = scene(); raster(s); outline(s.p); harness(s); paint(); };
+  const target = () => (narrow.matches ? 0 : Math.min(1, scrollY / trip));
+  const draw = () => {
+    if (!W) return;
+    const gone = narrow.matches ? 0 : part(0.01, 0.11); // the hint makes way for the car
+    hint.style.opacity = 1 - gone; hint.classList.toggle('gone', gone === 1);
+    const s = scene(); raster(s); outline(s.p); harness(s); if (!narrow.matches && pos > 0.01) clear(s.p); paint();
+  };
 
   let paused = still.matches, visible = true, last = 0, idle = 0, queued = false;
   const loop = (t) => {
@@ -285,9 +314,9 @@
     last = t;
     const st = Math.min(dt, 0.1);
     clock += st; spin -= st * 3;
-    if (view < 0.01 && !from) drag -= Math.round((drag - 1.1) / TURN) * TURN; // forget whole turns, or scrolling would unwind them
+    if (pos < 0.06 && !from) drag -= Math.round((drag + 2) / TURN) * TURN; // forget whole turns, or scrolling would unwind them
     reveal = Math.min(1, reveal + st / 1.5);
-    view += (target() - view) * Math.min(1, st * 9);
+    pos += (target() - pos) * Math.min(1, st * 9);
     for (let i = pulses.length - 1; i >= 0; i--) if ((pulses[i].t += st / 0.75) > 1.15) pulses.splice(i, 1);
     if (reveal >= 1 && (idle += st) > 2.2) { idle = 0; pulse(); }
     draw();
@@ -296,7 +325,7 @@
     if (paused || !visible || document.hidden) return;
     if (!queued) { queued = true; last = performance.now(); requestAnimationFrame(loop); }
   };
-  const settle = () => { if (paused) { view = target() > 0.5 ? 1 : 0; reveal = 1; draw(); } };
+  const settle = () => { if (paused) { pos = target() > 0.5 ? 1 : 0; reveal = 1; draw(); } };
 
   const room = new ResizeObserver(() => { resize(); draw(); });
   room.observe(cv); room.observe(panel); // the terminal appears after this script
@@ -310,7 +339,6 @@
   for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { from = null; });
 
   const btn = document.getElementById('pause');
-  hint.hidden = false;
   const label = () => { btn.textContent = paused ? 'Play animation' : 'Pause animation'; };
   const setPaused = (v) => {
     paused = v; label();

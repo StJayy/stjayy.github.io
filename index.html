@@ -53,11 +53,11 @@
           <a class="btn btn-main" href="https://www.linkedin.com/in/federico-toni-cybersec/" rel="me noopener">LinkedIn</a>
           <a class="btn" href="https://github.com/StJayy" rel="me noopener">GitHub</a>
         </div>
-        <div class="hint" id="hint" hidden><span>Drag the car to turn it.</span><button class="quiet" id="pause" type="button">Pause animation</button></div>
+        <div class="hint js" id="hint"><span>Drag the car to turn it.</span><button class="quiet" id="pause" type="button">Pause animation</button></div>
       </div>
     </section>
 
-    <section class="diag" id="diagnose" aria-labelledby="d" hidden>
+    <section class="diag js" id="diagnose" aria-labelledby="d">
       <div class="wrap">
         <div class="diag-panel">
           <h2 id="d">Plug in and ask.</h2>
@@ -152,7 +152,7 @@
           <summary><h3>Master’s thesis</h3><span>Catching connected cars that lie</span></summary>
           <div class="inside">
             <p>Connected cars broadcast their position to each other. My thesis tracks them, on real and simulated data, to catch the ones that make it up.</p>
-            <div id="road" hidden>
+            <div class="js" id="road">
               <div class="screen"><pre id="roadpre" aria-hidden="true"></pre></div>
               <div class="keys" id="liars" role="group" aria-label="Choose which car lies">
                 <button class="key" type="button" data-liar="0">Car A lies</button>
@@ -170,7 +170,7 @@
             <p>A personal project, still in progress, that I build only for my own use. In Python and JavaScript, it checks every airport around two cities, compares one ticket with separate ones, and adds what it costs to get there.</p>
             <p><a href="https://github.com/StJayy/Search_Flights_Project" rel="noopener">Read the Voli code</a></p>
             <img class="shot" id="shot" src="img/voli-ricerca.webp" width="1440" height="900" loading="lazy" alt="Voli’s search page at night: a 3D plane above the clouds, set from Bologna to Barcelona">
-            <div class="keys" id="shots" role="group" aria-label="Choose a screenshot" hidden>
+            <div class="keys js" id="shots" role="group" aria-label="Choose a screenshot">
               <button class="key" type="button" aria-pressed="true" data-src="img/voli-ricerca.webp" data-alt="Voli’s search page at night: a 3D plane above the clouds, set from Bologna to Barcelona">Search</button>
               <button class="key" type="button" aria-pressed="false" data-src="img/voli-mappa.webp" data-alt="A map with a circle around Bologna, showing the airports within 150 km">Radius</button>
               <button class="key" type="button" aria-pressed="false" data-src="img/voli-risultati.webp" data-alt="Results: the cheapest option by ticket type and a table of prices by date">Results</button>
@@ -182,7 +182,7 @@
           <div class="inside">
             <p>A C11 library, written for a university course on real-time systems. With priorities on, a dedicated thread ages whatever is waiting, so low-priority items still get their turn.</p>
             <p><a href="https://github.com/StJayy/RTESproject" rel="noopener">Read the C code</a></p>
-            <div id="queue" hidden>
+            <div class="js" id="queue">
               <div class="screen"><pre id="qpre" role="img" aria-label="Items waiting in the queue"></pre></div>
               <div class="keys" id="policy" role="group" aria-label="Scheduling policy">
                 <button class="key" type="button" data-policy="FIFO">FIFO</button>

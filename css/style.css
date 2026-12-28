@@ -21,6 +21,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25e
 a:hover { color: var(--color-accent); text-decoration-color: currentColor; }
 button, input { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+@media (scripting: none) { .js { display: none !important; } } /* parts that need scripts; in place from the start, so a reload keeps its position */
 .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 5; background: var(--color-accent); color: var(--color-accent-ink); padding: var(--space-xs) var(--space-md); }
@@ -64,8 +65,10 @@ h1 span { display: block; }
 .lead { margin-top: var(--space-lg); font-size: var(--text-lg); max-width: 34ch; color: var(--color-ink-2); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
 .hint { margin-top: auto; padding-block: var(--space-md); display: flex; gap: var(--space-lg); align-items: center; color: var(--color-muted); font-size: var(--text-sm); }
+.hint.gone { pointer-events: none; }
+.hint:has(:focus-visible) { opacity: 1 !important; pointer-events: auto; } /* never hide the pause button from the keyboard */
 
-.diag { min-height: 100svh; display: flex; align-items: center; padding-block: var(--space-3xl); }
+.diag { min-height: 100svh; display: flex; align-items: center; padding-block: var(--space-3xl); margin-top: 50svh; } /* room for the car to turn on its own */
 .diag-panel { width: min(700px, 100% - 300px); margin-left: auto; } /* 300px: the wiring map */
 .diag-panel > p { margin-top: var(--space-md); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-lg); }
@@ -171,7 +174,7 @@ h1 span { display: block; }
 
 @media (max-width: 60rem) {
   #car { position: static; }
-  .diag { min-height: 0; padding-block: var(--space-2xl) 0; }
+  .diag { min-height: 0; padding-block: var(--space-2xl) 0; margin-top: 0; }
   .diag-panel { width: 100%; }
   .tree { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 }
