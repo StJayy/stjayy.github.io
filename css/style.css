@@ -171,6 +171,7 @@ h1 span { display: block; }
 .end li a { display: inline-block; font-size: var(--text-display); font-weight: 600; letter-spacing: -0.045em; line-height: 1.25; color: inherit; text-decoration-color: currentColor; text-decoration-thickness: 3px; text-underline-offset: 0.14em; }
 .end li a:hover { background: var(--color-accent-ink); color: var(--color-accent); }
 .end p { margin-top: var(--space-2xl); color: inherit; font-size: var(--text-sm); max-width: none; }
+.end p + p { margin-top: var(--space-xs); }
 
 @media (max-width: 60rem) {
   #car { position: static; }
