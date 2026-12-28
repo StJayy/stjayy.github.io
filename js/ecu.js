@@ -9,7 +9,7 @@
   const DIDS = {
     0x2001: ['who', 'telematics', 'Federico Toni, cybersecurity engineer who writes software. I live in Modena and work in Sant’Agata Bolognese. I speak Italian and English (Cambridge FCE).'],
     0x2002: ['job', 'engine', 'Automobili Lamborghini, cybersecurity testing team, since June 2026. Dozens of ECUs tested against UN R155 and ISO/SAE 21434.'],
-    0x2003: ['stack', 'body', 'Python, C/C++, Bash, Linux, Git. TLS/PKI, IDS, penetration test triage. UDS, CAN/CAN-FD, XCP, Automotive Ethernet.'],
+    0x2003: ['stack', 'body', 'Python, C/C++, Java, JavaScript, HTML, CSS, Bash, Linux, Git. TLS/PKI, IDS, penetration test triage. UDS, CAN/CAN-FD, XCP, Automotive Ethernet.'],
     0x2004: ['studies', 'body', 'MSc in Computer Engineering, Cloud & Cybersecurity, University of Modena and Reggio Emilia, 2026.'],
     0x2005: ['links', 'telematics', 'linkedin.com/in/federico-toni-cybersec\ngithub.com/StJayy'],
     0x2006: ['projects', 'telematics', 'Master’s thesis: Catching connected cars that lie about their position.\nLibraryF: A thread-safe queue in C11 where nobody waits forever.\nVoli: Flight search across every nearby airport. Personal and ongoing.'],
