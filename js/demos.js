@@ -13,6 +13,24 @@
   };
   const span = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; return s; };
 
+  // ---- Projects slide open and close faster. Without motion they just toggle.
+  document.querySelectorAll('.files details').forEach((d) => {
+    const head = d.querySelector('summary');
+    let run = null, opening = false;
+    head.addEventListener('click', (e) => {
+      if (paused && !run) return;
+      e.preventDefault();
+      const from = d.offsetHeight;
+      opening = run ? !opening : !d.open;
+      if (run) run.cancel();
+      d.open = true;
+      d.classList.add('moving'); d.classList.toggle('closing', !opening);
+      const to = opening ? d.offsetHeight : head.offsetHeight + 1; // 1: the rule under each project
+      run = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: opening ? 340 : 200, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' });
+      run.onfinish = () => { d.open = opening; d.classList.remove('moving', 'closing'); run.cancel(); run = null; };
+    });
+  });
+
   // ---- Voli screenshots
   const shots = $('shots'), shot = $('shot');
   shots.addEventListener('click', (e) => {

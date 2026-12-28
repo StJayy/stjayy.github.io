@@ -134,7 +134,8 @@ h1 span { display: block; }
 .files summary { display: grid; grid-template-columns: 3ch 15rem minmax(0, 1fr); column-gap: var(--space-lg); align-items: baseline; padding: var(--space-lg) 0; cursor: pointer; list-style: none; transition: background-color var(--dur-micro); }
 .files summary::-webkit-details-marker { display: none; }
 .files summary::before { content: "[+]"; color: var(--color-accent); }
-.files details[open] > summary::before { content: "[-]"; }
+.files details[open]:not(.closing) > summary::before { content: "[-]"; }
+.files .moving { overflow: clip; }
 .files summary:hover { background: var(--color-paper-2); }
 .files summary:active { background: var(--color-paper-3); }
 .files h3 { color: var(--color-reply); }
