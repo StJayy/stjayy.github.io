@@ -11,8 +11,9 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 60rem)');
 
-  const PALETTE = ['', '--color-car-1', '--color-car-2', '--color-car-3', '--color-car-4', '--color-car-5',
-    '--color-bus', '--color-accent', '--color-error', '--color-ink', '--color-reply'].map((n) => n && tok(n));
+  const NAMES = ['', '--color-car-1', '--color-car-2', '--color-car-3', '--color-car-4', '--color-car-5',
+    '--color-bus', '--color-accent', '--color-error', '--color-ink', '--color-reply'];
+  let PALETTE = NAMES; // the real colours are read in start()
   const BUS = 6, HOT = 7, RED = 8, INK = 9, REPLY = 10;
   const RAMP = '..::--=++*#%@@';
   const HEX = '0123456789ABCDEF';
@@ -378,10 +379,14 @@
   const settle = () => { if (paused) { pos = target() > 0.5 ? 1 : 0; reveal = 1; draw(); } };
 
   const room = new ResizeObserver(() => { resize(); draw(); });
-  room.observe(cv); room.observe(panel); // the terminal appears after this script
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; wake(); }).observe(cv);
-  document.addEventListener('visibilitychange', wake);
-  addEventListener('scroll', settle, { passive: true });
+  const start = () => {
+    PALETTE = NAMES.map((n) => n && tok(n));
+    resize(); draw(); wake();
+    room.observe(cv); room.observe(panel); // the terminal appears after this script
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; wake(); }).observe(cv);
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('scroll', settle, { passive: true });
+  };
 
   let from = null;
   cv.addEventListener('pointerdown', (e) => { from = [e.clientX, drag]; cv.setPointerCapture(e.pointerId); });
@@ -404,5 +409,7 @@
     reboot: () => { if (!paused) { reveal = 0; pulses.length = 0; } },
     get paused() { return paused; },
   };
-  resize(); draw(); wake();
+  // Safari can run this before the stylesheets arrive: with no colours yet, the car would be drawn in black and stay so
+  if ([...document.querySelectorAll('link[rel="stylesheet"]')].every((l) => l.sheet)) start();
+  else addEventListener('load', start, { once: true });
 })();
