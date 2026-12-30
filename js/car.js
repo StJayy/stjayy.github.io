@@ -367,7 +367,7 @@
     clock += st; spin -= st * 3;
     if (pos < 0.12 && !from) drag -= Math.round((drag + 2) / TURN) * TURN; // forget whole turns, or scrolling would unwind them
     reveal = Math.min(1, reveal + st / 1.5);
-    pos += (target() - pos) * Math.min(1, st * 9);
+    pos += (target() - pos) * (reveal < 0.1 ? 1 : Math.min(1, st * 9)); // on a reload halfway down, start there instead of gliding from the hero
     for (let i = pulses.length - 1; i >= 0; i--) if ((pulses[i].t += st / 0.75) > 1.15) pulses.splice(i, 1);
     if (reveal >= 1 && (idle += st) > 2.2) { idle = 0; pulse(); }
     draw();
@@ -381,7 +381,7 @@
   const room = new ResizeObserver(() => { resize(); draw(); });
   const start = () => {
     PALETTE = NAMES.map((n) => n && tok(n));
-    resize(); draw(); wake();
+    resize(); pos = target(); draw(); wake();
     room.observe(cv); room.observe(panel); // the terminal appears after this script
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; wake(); }).observe(cv);
     document.addEventListener('visibilitychange', wake);
