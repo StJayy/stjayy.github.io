@@ -146,9 +146,12 @@ h1 span { display: block; }
 .screen pre { white-space: pre; overflow: hidden; line-height: 1.35; }
 .screen .bad { color: var(--color-error); }
 .screen .hot { color: var(--color-accent); }
+.screen .go { color: var(--color-go); }
 .screen .dim { color: var(--color-muted); }
 .shot { display: block; width: 100%; height: auto; margin-top: var(--space-xl); border: 1px solid var(--color-rule); border-radius: var(--radius); background: var(--color-paper-2); }
-#road, #queue { margin-top: var(--space-xl); }
+#road, #queue, #triage { margin-top: var(--space-xl); }
+#triage .screen { margin-top: var(--space-md); }
+#triage pre { min-height: 16.2em; font-size: clamp(0.75rem, 1.25vw, 1rem); }
 #queue { max-width: 760px; }
 #road pre { font-size: clamp(0.75rem, 1.25vw, 1rem); }
 .note { font-size: var(--text-sm); color: var(--color-muted); }

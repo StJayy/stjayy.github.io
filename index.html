@@ -19,11 +19,11 @@
 <link rel="canonical" href="https://federicotoni.dev/">
 <meta name="theme-color" content="#07173a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/tokens.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 <script src="js/car.js?v=2" defer></script>
-<script src="js/ecu.js?v=3" defer></script>
-<script src="js/demos.js?v=4" defer></script>
+<script src="js/ecu.js?v=4" defer></script>
+<script src="js/demos.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -161,6 +161,27 @@
                 <button class="key" type="button" data-liar="-1">All honest</button>
               </div>
               <p class="note after" id="roadsay" aria-live="polite"></p>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary><h3>Foothold</h3><span>Reads a network scan and tells you where to start</span></summary>
+          <div class="inside">
+            <p>One old server can match hundreds of known flaws, usually sorted by how bad they are. Foothold, written in Python, drops those that do not fit that server and puts first the ones most likely to let someone in, each with its reason. It never runs an exploit.</p>
+            <p><a href="https://github.com/StJayy/foothold" rel="noopener">Read the Foothold code</a></p>
+            <div class="js" id="triage">
+              <div class="keys" id="order" role="group" aria-label="Choose how the flaws are sorted">
+                <button class="key" type="button" data-order="sev" aria-pressed="true">By severity</button>
+                <button class="key" type="button" data-order="fh" aria-pressed="false">By Foothold</button>
+              </div>
+              <div class="screen"><pre id="triagepre" aria-hidden="true"></pre></div>
+              <div class="keys" id="targets" role="group" aria-label="Choose a machine">
+                <button class="key" type="button" data-target="0" aria-pressed="true">Linux server</button>
+                <button class="key" type="button" data-target="1" aria-pressed="false">Web server</button>
+                <button class="key" type="button" data-target="2" aria-pressed="false">Java server</button>
+                <button class="key" type="button" data-target="3" aria-pressed="false">File server</button>
+              </div>
+              <p class="note after" id="triagesay" aria-live="polite"></p>
             </div>
           </div>
         </details>
